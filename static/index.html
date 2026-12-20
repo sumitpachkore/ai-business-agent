@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mulshi Organics · Operations</title>
+<title>Mulshi Organics</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/app.js" defer></script>
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><span class="mark" aria-hidden="true">M</span><span class="brand-name">Mulshi Organics</span></div>
+  <a class="brand" href="#inbox"><span class="mark" aria-hidden="true">M</span><span class="brand-name">Mulshi Organics</span></a>
   <nav class="tabs" aria-label="Sections">
     <button data-view="inbox" class="tab">Inbox <span class="count" data-count="new"></span></button>
-    <button data-view="approvals" class="tab">Approvals <span class="count hot" data-count="pending"></span></button>
+    <button data-view="approvals" class="tab">To approve <span class="count hot" data-count="pending"></span></button>
     <button data-view="tasks" class="tab">Tasks <span class="count" data-count="open_tasks"></span></button>
     <button data-view="calendar" class="tab">Calendar</button>
     <button data-view="orders" class="tab">Orders</button>
@@ -23,10 +23,13 @@
   <div class="bar-end">
     <span class="mode" id="mode"></span>
     <details class="menu">
-      <summary aria-label="More">•••</summary>
+      <summary aria-label="More options">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </summary>
       <div class="menu-list">
+        <button id="open-compose-menu">Add an email</button>
         <button id="open-privacy">Privacy</button>
-        <button id="open-reset">Start the business again</button>
+        <button id="open-reset">Start over</button>
       </div>
     </details>
   </div>
@@ -37,17 +40,20 @@
     <div class="inbox">
       <div class="list-pane">
         <div class="list-head">
+          <button class="attention" id="attention" data-go="approvals" hidden></button>
+          <div class="list-actions">
+            <button class="btn primary" id="run-all"></button>
+            <button class="btn ghost icon-btn" id="open-compose" aria-label="Add an email" title="Add an email">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label">Add an email</span>
+            </button>
+          </div>
+          <div class="progress" id="progress" hidden><span></span></div>
           <div class="filters" role="group" aria-label="Show">
             <button class="chip" data-filter="all">All</button>
             <button class="chip" data-filter="new">New</button>
-            <button class="chip" data-filter="waiting">Waiting for you</button>
+            <button class="chip" data-filter="waiting">To approve</button>
             <button class="chip" data-filter="flagged">Flagged</button>
           </div>
-          <div class="list-actions">
-            <button class="btn primary" id="run-all"></button>
-            <button class="btn ghost" id="open-compose">Add an email</button>
-          </div>
-          <div class="progress" id="progress" hidden><span></span></div>
         </div>
         <ul class="mail-list" id="mail-list"></ul>
       </div>
@@ -57,7 +63,7 @@
 
   <section class="view" data-view="approvals">
     <div class="page">
-      <h1>Waiting for your approval</h1>
+      <h1 id="approvals-title">To approve</h1>
       <div id="approvals"></div>
     </div>
   </section>
@@ -71,7 +77,7 @@
 
   <section class="view" data-view="calendar">
     <div class="page">
-      <h1>Next seven days</h1>
+      <h1>This week</h1>
       <div id="calendar"></div>
     </div>
   </section>
@@ -79,14 +85,14 @@
   <section class="view" data-view="orders">
     <div class="page wide">
       <h1>Orders</h1>
+      <div class="totals" id="totals"></div>
       <div class="table-wrap"><table class="orders" id="orders"></table></div>
     </div>
   </section>
 
   <section class="view" data-view="outbox">
     <div class="page">
-      <h1>Outbox</h1>
-      <p class="practice">Practice business: approved emails and invitations land here and are never really sent.</p>
+      <div class="title-row"><h1>Outbox</h1><span class="practice">Nothing here is really sent</span></div>
       <div id="outbox"></div>
     </div>
   </section>
@@ -102,10 +108,9 @@
 <dialog id="compose" class="dialog">
   <form method="dialog" id="compose-form">
     <h2>Add an email</h2>
-    <p class="hint">Paste an email you've received. It joins the inbox as a new email.</p>
     <div class="row2">
-      <label>Sender's name<input name="from_name" required maxlength="100" autocomplete="off"></label>
-      <label>Sender's email<input name="from_email" type="email" required maxlength="200" autocomplete="off" placeholder="name@company.com"></label>
+      <label>From (name)<input name="from_name" required maxlength="100" autocomplete="off"></label>
+      <label>From (email)<input name="from_email" type="email" required maxlength="200" autocomplete="off" placeholder="name@company.com"></label>
     </div>
     <label>Subject<input name="subject" required maxlength="200" autocomplete="off"></label>
     <label>Message<textarea name="body" rows="8" required maxlength="10000"></textarea></label>
@@ -119,11 +124,11 @@
 
 <dialog id="reset" class="dialog">
   <form method="dialog">
-    <h2>Start the business again?</h2>
-    <p>The inbox, tasks, calendar, orders and outbox go back to how they were at the start. Everything you've done here is cleared.</p>
+    <h2>Start over?</h2>
+    <p>The inbox, tasks, calendar, orders and outbox go back to how they were at the start. Everything you've done is cleared.</p>
     <div class="dialog-actions">
       <button type="button" class="btn ghost" data-close>Keep my changes</button>
-      <button type="button" class="btn danger" id="confirm-reset">Start again</button>
+      <button type="button" class="btn danger" id="confirm-reset">Start over</button>
     </div>
   </form>
 </dialog>
@@ -131,9 +136,9 @@
 <dialog id="privacy" class="dialog">
   <form method="dialog">
     <h2>Privacy</h2>
-    <p>Mulshi Organics and everyone in it are made up. Their email addresses end in .example, which can't reach anyone.</p>
-    <p>When the assistant handles an email, the email and the business details it needs are sent to Google's Gemini service. Don't add emails containing anything private.</p>
-    <p>Your copy of the business is kept on this server for 7 days after your last change, then deleted. Nothing is ever really sent.</p>
+    <p>Emails you hand to the assistant are sent to Google's Gemini service, so don't add anything private.</p>
+    <p>Nothing is ever really sent: replies and invitations stay in the Outbox, and every address here ends in .example.</p>
+    <p>Your copy is kept for 7 days after your last change, then deleted.</p>
     <div class="dialog-actions"><button class="btn primary" value="ok">Got it</button></div>
   </form>
 </dialog>
