@@ -17,7 +17,11 @@ def now() -> datetime:
 
 
 def iso(d: datetime) -> str:
-    return d.astimezone(IST).replace(tzinfo=None).isoformat(timespec="minutes")
+    # A naive datetime is already Pune time. astimezone() would read it as the server's local time instead, which shifts
+    # every time by 5.5 hours on a UTC machine.
+    if d.tzinfo is not None:
+        d = d.astimezone(IST).replace(tzinfo=None)
+    return d.isoformat(timespec="minutes")
 
 
 COMPANY = {

@@ -384,3 +384,12 @@ def test_old_workspaces_are_cleaned_up(client):
     client.get("/api/state", headers=H)
     store.cleanup(now=10**12)
     assert client.get("/api/state", headers=H).json()["counts"]["new"] == 10
+
+
+def test_iso_keeps_pune_time_on_any_server():
+    # Naive datetimes are Pune time; they must not be shifted by the server's own time zone.
+    from datetime import datetime, timedelta, timezone
+    from app.seed import iso
+    assert iso(datetime(2026, 12, 23, 15, 30)) == "2026-12-23T15:30"
+    assert iso(datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)) == "2026-12-23T15:30"
+    assert iso(datetime(2026, 12, 23, 15, 30, tzinfo=timezone(timedelta(hours=5, minutes=30)))) == "2026-12-23T15:30"

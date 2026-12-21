@@ -94,5 +94,5 @@ app/
   store.py    one workspace per browser, in SQLite
   main.py     FastAPI routes and security headers
 static/       the web app (plain HTML, CSS and JavaScript)
-tests/        43 tests
+tests/        44 tests
 ```
