@@ -77,6 +77,10 @@ def build() -> dict:
     def at(days: int, hh: int, mm: int = 0) -> datetime:
         return day + timedelta(days=days, hours=hh, minutes=mm)
 
+    # Days the business is open, from today, so the sample calendar never has a meeting on a closed day.
+    open_days = [d for d in range(14) if (day + timedelta(days=d)).weekday() in COMPANY["hours"]["days"]]
+    ahead = [d for d in open_days if d > 0]
+
     orders = [
         _order("ORD-1038", "greenplate", [("DAL-1K", 15), ("RIC-5K", 6)], "paid", at(-9, 11), at(-6, 12), at(-4, 15)),
         _order("ORD-1039", "brewhouse", [("COF-500", 10), ("HON-500", 4)], "paid", at(-8, 10), at(-5, 12), at(-3, 11)),
@@ -87,11 +91,11 @@ def build() -> dict:
         _order("ORD-1044", "dailygrind", [("MIL-1K", 25)], "dispatched", at(-6, 9), at(-4, 12)),
     ]
     events = [
-        {"id": "ev1", "title": "Supplier visit: Konkan Farms", "start": iso(at(1, 11)), "minutes": 90, "with": ["Konkan Farms"], "source": "seed"},
-        {"id": "ev2", "title": "Dispatch planning", "start": iso(at(1, 15)), "minutes": 60, "with": ["Rohan Pawar"], "source": "seed"},
-        {"id": "ev3", "title": "Bank meeting", "start": iso(at(2, 14)), "minutes": 60, "with": ["Farah Khan"], "source": "seed"},
-        {"id": "ev4", "title": "Weekly team call", "start": iso(at(0, 17)), "minutes": 30, "with": ["Anita Deshmukh", "Rohan Pawar", "Farah Khan"], "source": "seed"},
-        {"id": "ev5", "title": "Stock count", "start": iso(at(3, 10)), "minutes": 120, "with": ["Rohan Pawar"], "source": "seed"},
+        {"id": "ev1", "title": "Supplier visit: Konkan Farms", "start": iso(at(ahead[0], 11)), "minutes": 90, "with": ["Konkan Farms"], "source": "seed"},
+        {"id": "ev2", "title": "Dispatch planning", "start": iso(at(ahead[0], 15)), "minutes": 60, "with": ["Rohan Pawar"], "source": "seed"},
+        {"id": "ev3", "title": "Bank meeting", "start": iso(at(ahead[1], 14)), "minutes": 60, "with": ["Farah Khan"], "source": "seed"},
+        {"id": "ev4", "title": "Weekly team call", "start": iso(at(open_days[0], 17)), "minutes": 30, "with": ["Anita Deshmukh", "Rohan Pawar", "Farah Khan"], "source": "seed"},
+        {"id": "ev5", "title": "Stock count", "start": iso(at(ahead[2], 10)), "minutes": 120, "with": ["Rohan Pawar"], "source": "seed"},
     ]
     tasks = [
         {"id": "t1", "title": "Renew FSSAI licence", "owner": "anita", "due": iso(at(9, 18))[:10], "status": "todo", "source": "seed", "email": None, "notes": ""},

@@ -386,10 +386,15 @@ def test_old_workspaces_are_cleaned_up(client):
     assert client.get("/api/state", headers=H).json()["counts"]["new"] == 10
 
 
-def test_iso_keeps_pune_time_on_any_server():
+def test_sample_dates_are_pune_time_and_on_open_days(monkeypatch):
     # Naive datetimes are Pune time; they must not be shifted by the server's own time zone.
     from datetime import datetime, timedelta, timezone
     from app.seed import iso
     assert iso(datetime(2026, 12, 23, 15, 30)) == "2026-12-23T15:30"
     assert iso(datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)) == "2026-12-23T15:30"
     assert iso(datetime(2026, 12, 23, 15, 30, tzinfo=timezone(timedelta(hours=5, minutes=30)))) == "2026-12-23T15:30"
+    # Sample meetings stay inside business hours whatever day it is: Monday 21 to Sunday 27 December 2026.
+    for day in range(21, 28):
+        monkeypatch.setattr(seed, "now", lambda: datetime(2026, 12, day, 9, 30))
+        state = seed.build()
+        assert all(tools.in_hours(state, datetime.fromisoformat(e["start"]), e["minutes"]) for e in state["events"]), day
