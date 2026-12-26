@@ -2,6 +2,10 @@
 
 [![tests](https://github.com/sumitpachkore/ai-business-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/sumitpachkore/ai-business-agent/actions/workflows/tests.yml)
 
+[![Watch the 45-second demo](docs/demo.jpg)](https://black-signal-portfolio.vercel.app/work/business-agent-demo.mp4)
+
+**[Watch the 45-second demo](https://black-signal-portfolio.vercel.app/work/business-agent-demo.mp4)** (no sound, captions on screen). It flags a lookalike supplier asking for payment to a new bank account, then prepares a customer order that a person approves. Waiting for the AI is sped up. [Case study](https://black-signal-portfolio.vercel.app/work/business-agent)
+
 An operations assistant for a small business. It works through the inbox: it reads each email, looks up orders and the calendar, and proposes what to do. It can add orders, record payments, book meetings, create tasks and draft replies. Routine, reversible work runs straight away and can be undone. Anything that leaves the business or changes money waits for a person to approve it.
 
 It runs on a practice business, **Mulshi Organics**, an invented organic grocery wholesaler in Pune with an inbox of ten emails. Every person, company and address in it is made up, and the email addresses end in `.example`, which can't reach anyone. Approved emails and invitations go to an outbox and are **never really sent**.
